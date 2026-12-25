@@ -4212,8 +4212,8 @@ body.landing-open {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .games-contact-sheet .game-card:nth-child(n) {
-    grid-column: span 1;
+  .games-contact-sheet .game-card {
+    grid-column: auto !important;
     aspect-ratio: 4 / 3;
     min-height: 195px;
   }
@@ -4244,11 +4244,14 @@ body.landing-open {
 
   .games-list-container,
   .games-contact-sheet {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
   }
 
-  .games-contact-sheet .game-card:nth-child(n) {
-    grid-column: span 1;
+  .games-contact-sheet .game-card {
+    width: 100%;
+    grid-column: auto !important;
     aspect-ratio: 16 / 10;
     min-height: 185px;
   }
