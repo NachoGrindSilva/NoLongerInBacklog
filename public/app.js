@@ -4076,14 +4076,19 @@
     if (!stage) return;
 
     if (activeGames.length === 0) {
-      stage.innerHTML = `<div class="empty-state" style="width: 100%; border: none;"><h3 class="empty-title">Esta colección está vacía</h3><p class="empty-desc">Añade juegos para verlos en abanico.</p></div>`;
+      const emptyDescHtml = isReadOnlyMode ? '' : '<p class="empty-desc">Añade juegos para verlos en abanico.</p>';
+      stage.innerHTML = `<div class="empty-state" style="width: 100%; border: none;"><h3 class="empty-title">Esta colección está vacía</h3>${emptyDescHtml}</div>`;
       if (capTitleEl) capTitleEl.textContent = '';
       if (capMetaEl) capMetaEl.textContent = '';
       return;
     }
 
-    const defaultCaption = 'Pasa el cursor sobre una portada o haz clic para ver la ficha';
-    if (capTitleEl) capTitleEl.textContent = defaultCaption;
+    const getDefaultCaption = () => (
+      window.getSiteLanguage && window.getSiteLanguage() === 'en'
+        ? 'Hover a cover or click to view details'
+        : 'Pasa el cursor sobre una portada o haz clic para ver la ficha'
+    );
+    if (capTitleEl) capTitleEl.textContent = getDefaultCaption();
     if (capMetaEl) capMetaEl.textContent = '';
 
     const n = activeGames.length;
@@ -4184,7 +4189,7 @@
           capMetaEl.textContent = parts.join(' · ');
         }
       } else {
-        if (capTitleEl) capTitleEl.textContent = defaultCaption;
+        if (capTitleEl) capTitleEl.textContent = getDefaultCaption();
         if (capMetaEl) capMetaEl.textContent = '';
       }
     };

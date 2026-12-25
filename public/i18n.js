@@ -78,6 +78,7 @@
     '+ Elegir favorito de década': '+ Pick decade favorite',
     'Pasa el cursor sobre una portada o haz clic para ver la ficha': 'Hover a cover or click to view details',
     'Esta colección está vacía': 'This collection is empty',
+    'Añade juegos para verlos en abanico.': 'Add games to view them fanned out.',
 
     // Year / Decade View
     '← Inicio': '← Home',
@@ -245,7 +246,7 @@
   let observer = null;
   let applyTimer = null;
 
-  const SKIP_SELECTORS = '.game-title-text, .list-title-text, .orbit-item-title, .orbit-caption-title, .bounce-caption-title, .detail-game-title, .pc-name, .pc-handle, .rail-music-title, .rail-music-artist, .shuffle-heading, #home-year-goty, script, style, textarea, input, option';
+  const SKIP_SELECTORS = '.game-title-text, .list-title-text, .orbit-item-title, .orbit-caption-title, .detail-game-title, .pc-name, .pc-handle, .rail-music-title, .rail-music-artist, .shuffle-heading, #home-year-goty, script, style, textarea, input, option';
 
   function translateSubtree(root, lang) {
     if (!root) return;
