@@ -265,6 +265,13 @@
     return url;
   }
 
+  function getDisplayImageUrl(url) {
+    if (!url || url.trim() === '') return FALLBACK_COVER;
+    const clean = url.trim();
+    if (clean.startsWith('/uploads/')) return `.${clean}`;
+    return clean;
+  }
+
   function getSafeImageUrl(url) {
     if (!url || url.trim() === '') return FALLBACK_COVER;
     const clean = url.trim();
@@ -586,8 +593,8 @@
 
     const targetYear = '2026';
     const games2026 = games.filter(g => getGameYear(g) === targetYear);
-    const covers2026 = games2026.map(g => g.coverImage).filter(Boolean);
-    const fallbackCovers = games.map(g => g.coverImage).filter(Boolean);
+    const covers2026 = games2026.map(g => g.coverImage).filter(Boolean).map(getDisplayImageUrl);
+    const fallbackCovers = games.map(g => g.coverImage).filter(Boolean).map(getDisplayImageUrl);
     const pool = covers2026.length > 0 ? covers2026 : fallbackCovers;
 
     if (metaEl) {
@@ -1666,7 +1673,7 @@
   function createFullArtGameCardHtml(game) {
     const theme = getPlatformTheme(game.platform);
     const rating = clampRating(game.rating);
-    const coverUrl = game.coverImage || FALLBACK_COVER;
+    const coverUrl = getDisplayImageUrl(game.coverImage);
     const gameYear = getGameYear(game);
     const gameDecade = getGameDecade(game);
 
