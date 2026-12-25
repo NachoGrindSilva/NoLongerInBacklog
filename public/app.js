@@ -3088,7 +3088,9 @@
   function openGameDetailModal(game) {
     if (!game) return;
     currentDetailGame = game;
-    if (isReadOnlyMode) detailExportFormat = 'story';
+    if (isReadOnlyMode) {
+      detailExportFormat = window.innerWidth <= 768 ? 'story' : 'horizontal';
+    }
 
     const modalDetail = document.getElementById('modal-game-detail');
     const modalHeading = document.getElementById('detail-modal-heading');
@@ -3133,6 +3135,12 @@
     }
 
     if (detailCoverImg) {
+      let retriedRaw = false;
+      if (isReadOnlyMode) {
+        detailCoverImg.removeAttribute('crossorigin');
+      } else {
+        detailCoverImg.crossOrigin = 'anonymous';
+      }
       detailCoverImg.onload = () => {
         if (detailShareCard && detailCoverImg.naturalWidth && detailCoverImg.naturalHeight) {
           const ratio = detailCoverImg.naturalWidth / detailCoverImg.naturalHeight;
@@ -3142,6 +3150,15 @@
         applyDetailAccentToDOM();
       };
       detailCoverImg.onerror = () => {
+        if (!retriedRaw) {
+          retriedRaw = true;
+          detailCoverImg.removeAttribute('crossorigin');
+          const rawUrl = getDisplayImageUrl(game.coverImage);
+          if (rawUrl && rawUrl !== detailCoverImg.src) {
+            detailCoverImg.src = rawUrl;
+            return;
+          }
+        }
         if (detailCoverImg.src !== FALLBACK_COVER) detailCoverImg.src = FALLBACK_COVER;
         currentDetailAccent = CLASSIC_ORANGE_ACCENT;
         applyDetailAccentToDOM();
