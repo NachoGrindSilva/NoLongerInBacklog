@@ -376,7 +376,7 @@
     refreshUI();
     initLandingGridMotion();
     initBackgroundMusic();
-    if (!isReadOnlyMode) initLandingMetrics();
+    initLandingMetrics();
   }
 
   /* ==========================================================================
@@ -458,6 +458,7 @@
      ========================================================================== */
 
   const MAX_HEARTS_PER_VISIT = 5;
+  const PUBLIC_COUNTER_BASE = 'https://api.counterapi.dev/v1/nachogrindsilva-nlib';
 
   async function initLandingMetrics() {
     const visitsEl = document.getElementById('landing-visits-count');
@@ -467,21 +468,59 @@
 
     const renderCounts = (data) => {
       if (!data) return;
-      if (visitsEl) visitsEl.textContent = String(data.visits ?? 0);
-      if (heartsEl) heartsEl.textContent = String(data.hearts ?? 0);
+      if (visitsEl && typeof data.visits === 'number') visitsEl.textContent = String(data.visits);
+      if (heartsEl && typeof data.hearts === 'number') heartsEl.textContent = String(data.hearts);
     };
 
-    try {
-      const alreadyCounted = sessionStorage.getItem('nlib_visit_counted') === '1';
-      const endpoint = alreadyCounted ? '/api/metrics' : '/api/metrics/visit';
-      const res = await fetch(endpoint, { method: alreadyCounted ? 'GET' : 'POST' });
-      if (res.ok) {
-        const data = await res.json();
-        renderCounts(data);
+    const alreadyCounted = sessionStorage.getItem('nlib_visit_counted') === '1';
+
+    if (isReadOnlyMode) {
+      let localVisits = parseInt(localStorage.getItem('nlib_public_visits') || '0', 10) || 0;
+      let localHearts = parseInt(localStorage.getItem('nlib_public_hearts') || '0', 10) || 0;
+      if (!alreadyCounted) {
+        localVisits += 1;
+        localStorage.setItem('nlib_public_visits', String(localVisits));
+      }
+      renderCounts({ visits: localVisits, hearts: localHearts });
+
+      try {
+        const visitUrl = alreadyCounted
+          ? `${PUBLIC_COUNTER_BASE}/visits/`
+          : `${PUBLIC_COUNTER_BASE}/visits/up`;
+        const [vRes, hRes] = await Promise.all([
+          fetch(visitUrl),
+          fetch(`${PUBLIC_COUNTER_BASE}/hearts/`).catch(() => null),
+        ]);
+        if (vRes && vRes.ok) {
+          const vData = await vRes.json();
+          if (typeof vData.count === 'number') {
+            renderCounts({ visits: vData.count });
+            localStorage.setItem('nlib_public_visits', String(vData.count));
+          }
+          if (!alreadyCounted) sessionStorage.setItem('nlib_visit_counted', '1');
+        }
+        if (hRes && hRes.ok) {
+          const hData = await hRes.json();
+          if (typeof hData.count === 'number') {
+            renderCounts({ hearts: hData.count });
+            localStorage.setItem('nlib_public_hearts', String(hData.count));
+          }
+        }
+      } catch {
         if (!alreadyCounted) sessionStorage.setItem('nlib_visit_counted', '1');
       }
-    } catch {
-      // Offline fallback
+    } else {
+      try {
+        const endpoint = alreadyCounted ? '/api/metrics' : '/api/metrics/visit';
+        const res = await fetch(endpoint, { method: alreadyCounted ? 'GET' : 'POST' });
+        if (res.ok) {
+          const data = await res.json();
+          renderCounts(data);
+          if (!alreadyCounted) sessionStorage.setItem('nlib_visit_counted', '1');
+        }
+      } catch {
+        // Offline fallback
+      }
     }
 
     if (!heartBtn || heartBtn.dataset.bound) return;
@@ -491,6 +530,7 @@
 
     const syncHeartLimitState = () => {
       const maxed = givenThisVisit >= MAX_HEARTS_PER_VISIT;
+      heartBtn.classList.toggle('is-liked', givenThisVisit > 0);
       heartBtn.classList.toggle('is-maxed', maxed);
       heartBtn.title = maxed
         ? `Máximo de ${MAX_HEARTS_PER_VISIT} corazones en esta visita`
@@ -503,15 +543,15 @@
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('viewBox', '0 0 24 24');
       svg.setAttribute('class', 'heart-float-particle');
-      const dx = Math.round((Math.random() - 0.5) * 26);
-      const rot = Math.round((Math.random() - 0.5) * 28);
+      const dx = Math.round((Math.random() - 0.5) * 32);
+      const rot = Math.round((Math.random() - 0.5) * 30);
       svg.style.setProperty('--hx', `${dx}px`);
       svg.style.setProperty('--hr', `${rot}deg`);
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('d', 'M12 20.5s-7.5-4.7-9.5-9.2C1.1 8.1 2.9 4.5 6.6 4.5c2.2 0 3.9 1.2 5.4 3 1.5-1.8 3.2-3 5.4-3 3.7 0 5.5 3.6 4.1 6.8-2 4.5-9.5 9.2-9.5 9.2z');
       svg.appendChild(path);
       burstLayer.appendChild(svg);
-      setTimeout(() => svg.remove(), 700);
+      setTimeout(() => svg.remove(), 750);
     };
 
     heartBtn.addEventListener('click', async () => {
@@ -521,10 +561,12 @@
       sessionStorage.setItem('nlib_visit_hearts', String(givenThisVisit));
       syncHeartLimitState();
 
-      // Optimistic +1 & outline pop animation
+      // Optimistic +1 & pop animation
       if (heartsEl) {
         const cur = parseInt(heartsEl.textContent || '0', 10) || 0;
-        heartsEl.textContent = String(cur + 1);
+        const next = cur + 1;
+        heartsEl.textContent = String(next);
+        if (isReadOnlyMode) localStorage.setItem('nlib_public_hearts', String(next));
       }
       heartBtn.classList.remove('is-beating');
       void heartBtn.offsetWidth;
@@ -532,10 +574,21 @@
       spawnFloatingHeart();
 
       try {
-        const res = await fetch('/api/metrics/heart', { method: 'POST' });
-        if (res.ok) {
-          const data = await res.json();
-          renderCounts(data);
+        if (isReadOnlyMode) {
+          const res = await fetch(`${PUBLIC_COUNTER_BASE}/hearts/up`);
+          if (res.ok) {
+            const hData = await res.json();
+            if (typeof hData.count === 'number') {
+              renderCounts({ hearts: hData.count });
+              localStorage.setItem('nlib_public_hearts', String(hData.count));
+            }
+          }
+        } else {
+          const res = await fetch('/api/metrics/heart', { method: 'POST' });
+          if (res.ok) {
+            const data = await res.json();
+            renderCounts(data);
+          }
         }
       } catch {
         // Keep optimistic count
