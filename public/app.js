@@ -458,7 +458,9 @@
      ========================================================================== */
 
   const MAX_HEARTS_PER_VISIT = 5;
-  const PUBLIC_COUNTER_BASE = 'https://api.counterapi.dev/v1/nachogrindsilva-nlib';
+  const PUBLIC_COUNTER_BASE = 'https://countapi.mileshilliard.com/api/v1';
+  const PUBLIC_VISITS_KEY = 'nachogrindsilva_nlib_visits';
+  const PUBLIC_HEARTS_KEY = 'nachogrindsilva_nlib_hearts';
 
   async function initLandingMetrics() {
     const visitsEl = document.getElementById('landing-visits-count');
@@ -472,42 +474,46 @@
       if (heartsEl && typeof data.hearts === 'number') heartsEl.textContent = String(data.hearts);
     };
 
+    const parseCounterVal = (json) => {
+      const val = Number(json?.value);
+      return Number.isFinite(val) ? val : null;
+    };
+
     const alreadyCounted = sessionStorage.getItem('nlib_visit_counted') === '1';
 
     if (isReadOnlyMode) {
-      let localVisits = parseInt(localStorage.getItem('nlib_public_visits') || '0', 10) || 0;
-      let localHearts = parseInt(localStorage.getItem('nlib_public_hearts') || '0', 10) || 0;
-      if (!alreadyCounted) {
-        localVisits += 1;
-        localStorage.setItem('nlib_public_visits', String(localVisits));
-      }
-      renderCounts({ visits: localVisits, hearts: localHearts });
+      const cachedVisits = parseInt(localStorage.getItem('nlib_public_visits') || '0', 10) || 0;
+      const cachedHearts = parseInt(localStorage.getItem('nlib_public_hearts') || '0', 10) || 0;
+      renderCounts({ visits: cachedVisits, hearts: cachedHearts });
 
       try {
         const visitUrl = alreadyCounted
-          ? `${PUBLIC_COUNTER_BASE}/visits/`
-          : `${PUBLIC_COUNTER_BASE}/visits/up`;
+          ? `${PUBLIC_COUNTER_BASE}/get/${PUBLIC_VISITS_KEY}`
+          : `${PUBLIC_COUNTER_BASE}/hit/${PUBLIC_VISITS_KEY}`;
         const [vRes, hRes] = await Promise.all([
-          fetch(visitUrl),
-          fetch(`${PUBLIC_COUNTER_BASE}/hearts/`).catch(() => null),
+          fetch(visitUrl, { cache: 'no-store' }),
+          fetch(`${PUBLIC_COUNTER_BASE}/get/${PUBLIC_HEARTS_KEY}`, { cache: 'no-store' }).catch(() => null),
         ]);
         if (vRes && vRes.ok) {
-          const vData = await vRes.json();
-          if (typeof vData.count === 'number') {
-            renderCounts({ visits: vData.count });
-            localStorage.setItem('nlib_public_visits', String(vData.count));
+          const vVal = parseCounterVal(await vRes.json());
+          if (vVal !== null) {
+            renderCounts({ visits: vVal });
+            localStorage.setItem('nlib_public_visits', String(vVal));
           }
           if (!alreadyCounted) sessionStorage.setItem('nlib_visit_counted', '1');
         }
         if (hRes && hRes.ok) {
-          const hData = await hRes.json();
-          if (typeof hData.count === 'number') {
-            renderCounts({ hearts: hData.count });
-            localStorage.setItem('nlib_public_hearts', String(hData.count));
+          const hVal = parseCounterVal(await hRes.json());
+          if (hVal !== null) {
+            renderCounts({ hearts: hVal });
+            localStorage.setItem('nlib_public_hearts', String(hVal));
           }
+        } else if (hRes && hRes.status === 404) {
+          renderCounts({ hearts: 0 });
+          localStorage.setItem('nlib_public_hearts', '0');
         }
       } catch {
-        if (!alreadyCounted) sessionStorage.setItem('nlib_visit_counted', '1');
+        // Keep cached values if offline
       }
     } else {
       try {
@@ -575,12 +581,12 @@
 
       try {
         if (isReadOnlyMode) {
-          const res = await fetch(`${PUBLIC_COUNTER_BASE}/hearts/up`);
+          const res = await fetch(`${PUBLIC_COUNTER_BASE}/hit/${PUBLIC_HEARTS_KEY}`, { cache: 'no-store' });
           if (res.ok) {
-            const hData = await res.json();
-            if (typeof hData.count === 'number') {
-              renderCounts({ hearts: hData.count });
-              localStorage.setItem('nlib_public_hearts', String(hData.count));
+            const hVal = parseCounterVal(await res.json());
+            if (hVal !== null) {
+              renderCounts({ hearts: hVal });
+              localStorage.setItem('nlib_public_hearts', String(hVal));
             }
           }
         } else {
