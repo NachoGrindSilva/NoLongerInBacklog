@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>No Longer In Backlog</title>
+  <meta name="description" content="Bitácora de videojuegos terminados por año y generador de imágenes para compartir en redes.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="./favicon.png?v=2">
+  <link rel="apple-touch-icon" href="./favicon.png?v=2">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Canvas capture -->
+  <script src="html2canvas.min.js"></script>
+</head>
+<body class="landing-open">
+
+  <!-- GridMotion 2026 Landing Splash -->
+  <div id="landing-splash" class="landing-splash" role="dialog" aria-modal="true" aria-label="No Longer In Backlog — 2026">
+    <div class="lang-switch landing-lang-switch" role="group" aria-label="Idioma">
+      <button type="button" class="lang-btn active" data-lang-choice="es">ESP</button>
+      <button type="button" class="lang-btn" data-lang-choice="en">ENG</button>
+    </div>
+
+    <div class="gm-stage" id="gm-stage" aria-hidden="true">
+      <div class="gm-plane" id="gm-plane">
+        <div class="gm-rows" id="gm-rows"></div>
+      </div>
+      <div class="gm-dim"></div>
+      <div class="gm-spotlight" id="gm-spotlight"></div>
+      <div class="gm-fade"></div>
+    </div>
+
+    <div class="landing-foreground">
+      <div id="landing-main-panel" class="landing-panel">
+        <h1 id="landing-title-enter" class="landing-title" role="button" tabindex="0" title="Ir al diario de juegos completo">NO LONGER IN <span class="brand-accent">BACKLOG</span></h1>
+        <p class="landing-meta" id="landing-2026-meta">Archivo 2026</p>
+        <div class="landing-actions">
+          <button id="btn-landing-2026" class="btn btn-primary landing-btn" type="button">2026</button>
+          <button id="btn-landing-collections" class="btn btn-secondary landing-btn" type="button">Colecciones de favoritos</button>
+          <button id="btn-landing-full" class="btn btn-secondary landing-btn" type="button">Diario de juegos completo</button>
+        </div>
+
+        <div class="landing-metrics-bar" aria-label="Contador de visitas y corazones">
+          <span class="landing-metric-item" id="landing-visits-count" title="Visitas">0</span>
+          <span class="landing-metric-sep" aria-hidden="true">·</span>
+          <button type="button" id="btn-landing-heart" class="landing-heart-btn" title="Dejar un corazón" aria-label="Dar un corazón">
+            <span class="heart-burst-layer" id="heart-burst-layer" aria-hidden="true"></span>
+            <svg class="landing-heart-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20.5s-7.5-4.7-9.5-9.2C1.1 8.1 2.9 4.5 6.6 4.5c2.2 0 3.9 1.2 5.4 3 1.5-1.8 3.2-3 5.4-3 3.7 0 5.5 3.6 4.1 6.8-2 4.5-9.5 9.2-9.5 9.2z"/>
+            </svg>
+            <span id="landing-hearts-count">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Landing Inline Collections Showcase (BounceCards only, without leaving splash) -->
+      <div id="landing-collections-panel" class="landing-collections-panel hidden">
+        <div class="landing-col-topbar">
+          <button id="btn-landing-col-back" class="breadcrumb-link" type="button">← Volver</button>
+          <div class="group-tabs-underline landing-col-tabs" role="tablist">
+            <button type="button" class="group-tab-btn landing-col-tab active" data-landing-group="Favoritos de toda la vida">De toda la vida</button>
+            <button type="button" class="group-tab-btn landing-col-tab" data-landing-group="Mejores soundtrack">Soundtracks</button>
+            <button type="button" class="group-tab-btn landing-col-tab" data-landing-group="Favoritos por Año">Por año</button>
+            <button type="button" class="group-tab-btn landing-col-tab" data-landing-group="Favoritos por Década">Década</button>
+          </div>
+          <button id="btn-landing-enter-site" class="btn btn-secondary btn-sm" type="button">Entrar al sitio</button>
+        </div>
+
+        <div id="landing-bounce-stage" class="bounce-cards-stage" aria-label="Colección en abanico"></div>
+
+        <div class="bounce-caption-bar">
+          <span class="bounce-caption-title" id="landing-bounce-title">Pasa el cursor sobre una portada o haz clic para ver la ficha</span>
+          <span class="bounce-caption-meta" id="landing-bounce-meta"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Bar (Single Primary Navigation) -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="btn-menu-toggle" class="icon-trigger" aria-label="Abrir archivo y opciones" title="Archivo y opciones">
+          <i data-lucide="menu"></i>
+        </button>
+
+        <div id="btn-logo-home" class="brand-unit" role="button" tabindex="0" title="Ir al inicio">
+          <span class="brand-title">NO LONGER IN <span class="brand-accent">BACKLOG</span></span>
+        </div>
+
+        <span class="header-count" id="header-total-badge" title="Total registrados">0 juegos</span>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="header-nav" aria-label="Navegación principal">
+        <button id="nav-tab-home" class="nav-tab active" type="button">Inicio</button>
+        <button id="nav-tab-current-year" class="nav-tab" type="button">
+          <span id="nav-tab-year-label">2026</span>
+        </button>
+        <button id="nav-tab-collections" class="nav-tab" type="button">Colecciones de favoritos</button>
+        <button id="nav-tab-stats" class="nav-tab" type="button">Estadísticas</button>
+        <button id="nav-tab-about" class="nav-tab" type="button">Acerca de mí</button>
+      </nav>
+
+      <div class="header-right">
+        <div class="lang-switch" role="group" aria-label="Idioma">
+          <button type="button" class="lang-btn active" data-lang-choice="es">ESP</button>
+          <button type="button" class="lang-btn" data-lang-choice="en">ENG</button>
+        </div>
+        <button id="btn-quick-add" class="btn btn-primary btn-sm" type="button">Registrar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="nav-drawer" class="nav-drawer" aria-label="Archivo y respaldo">
+    <div class="drawer-header">
+      <span class="drawer-title">Archivo</span>
+      <button id="btn-drawer-close" class="icon-btn-close" aria-label="Cerrar menú" title="Cerrar">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <div class="drawer-content">
+      <!-- Years & Decades -->
+      <div class="drawer-group">
+        <button id="drawer-btn-view-years" class="drawer-toggle-btn open" type="button" aria-expanded="true">
+          <span>Por año</span>
+          <span class="drawer-toggle-indicator">−</span>
+        </button>
+        <div id="drawer-years-container" class="drawer-submenu-container">
+          <div id="drawer-years-list" class="drawer-years-list">
+            <div class="drawer-loading">Cargando...</div>
+          </div>
+        </div>
+
+        <button id="drawer-btn-view-decades" class="drawer-toggle-btn" type="button" aria-expanded="false">
+          <span>Por década</span>
+          <span class="drawer-toggle-indicator">+</span>
+        </button>
+        <div id="drawer-decades-container" class="drawer-submenu-container hidden">
+          <div id="drawer-decades-list" class="drawer-years-list">
+            <div class="drawer-loading">Cargando...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Social Handle -->
+      <div class="drawer-group drawer-divider-top drawer-handle-section">
+        <label for="drawer-social-handle" class="drawer-field-label">Tu firma en imágenes</label>
+        <input type="text" id="drawer-social-handle" class="form-input form-input-compact" placeholder="@tuusuario" maxlength="32">
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="drawer-group drawer-divider-top drawer-bottom drawer-backup-section">
+        <span class="drawer-field-label">Respaldo local</span>
+        <div class="backup-actions">
+          <button id="btn-export-json" class="btn btn-secondary btn-sm btn-full" type="button">Exportar JSON</button>
+          <label for="import-file-input" class="btn btn-secondary btn-sm btn-full file-label">
+            <span>Importar JSON</span>
+            <input type="file" id="import-file-input" accept=".json" style="display: none;">
+          </label>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Site Shell -->
+  <div class="site-shell">
+    <aside id="site-profile-rail" class="site-profile-rail" aria-label="Perfil">
+      <div class="pc-stage">
+        <div class="pc-card pc-card-rail" id="rail-profile-card">
+          <div class="pc-inside">
+            <div class="pc-icon-pattern" aria-hidden="true"></div>
+            <div class="pc-holo" aria-hidden="true"></div>
+            <div class="pc-glare" aria-hidden="true"></div>
+
+            <div class="pc-content">
+              <div class="pc-header-block">
+                <h2 class="pc-name" id="rail-pc-name">Tu Nombre</h2>
+                <p class="pc-title" id="rail-pc-title">Jugador &amp; Coleccionista</p>
+              </div>
+
+              <div class="pc-avatar-wrap">
+                <img id="rail-pc-avatar-img" class="pc-avatar" src="logo.png" alt="Retrato de perfil">
+              </div>
+
+              <div class="pc-user-info">
+                <div class="pc-user-left">
+                  <div class="pc-mini-avatar">
+                    <img id="rail-pc-mini-avatar-img" src="logo.png" alt="">
+                  </div>
+                  <div class="pc-user-meta">
+                    <span class="pc-handle" id="rail-pc-handle">@usuario</span>
+                    <span class="pc-status">
+                      <span class="pc-status-dot"></span>
+                      <span id="rail-pc-status-text">Jugando</span>
+                    </span>
+                  </div>
+                </div>
+                <button type="button" id="rail-pc-contact-btn" class="pc-contact-btn">Contacto</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rail-profile-summary">
+        <div class="rail-total-row">
+          <span class="rail-total-num" id="rail-stat-total">0</span>
+          <span class="rail-total-label">juegos terminados</span>
+        </div>
+        <p class="rail-bio-text" id="rail-bio-text"></p>
+      </div>
+
+      <div class="rail-music-player" id="rail-music-player">
+        <div class="rail-music-info">
+          <span class="rail-music-eq" id="rail-music-eq" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <div class="rail-music-text">
+            <span class="rail-music-title">Reminiscent Mood</span>
+            <span class="rail-music-artist">Takenobu Mitsuyoshi</span>
+          </div>
+        </div>
+        <button type="button" id="btn-music-toggle" class="rail-music-btn">Reproducir</button>
+      </div>
+      <audio id="bg-music-audio" src="./audio/Reminiscent%20Mood%20-%20Takenobu%20Mitsuyoshi.mp3" loop preload="metadata"></audio>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+
+    <!-- ====================================================================
+         VIEW 1: INICIO
+         ==================================================================== -->
+    <section id="view-home" class="app-view">
+      <!-- Annual Summary -->
+      <div class="annual-sheet">
+        <div class="annual-col-primary">
+          <div class="annual-hero-row">
+            <h1 class="annual-tracker-title">Progreso <span id="home-tracker-year" class="text-orange">2026</span></h1>
+
+            <div class="annual-ratio-display">
+              <span class="ratio-big"><span id="home-year-finished" class="text-orange">0</span><span class="ratio-slash">/</span><span id="home-year-goal">20</span></span>
+              <span class="ratio-meta">
+                <span id="home-goal-pct">0%</span>
+                <button id="btn-edit-goal" class="btn-inline-link" type="button">Editar meta</button>
+              </span>
+            </div>
+          </div>
+
+          <div class="os-progress-track">
+            <div id="home-goal-progress-fill" class="os-progress-fill" style="width: 0%;"></div>
+          </div>
+
+          <div class="annual-hairline-strip">
+            <div class="telemetry-item telemetry-item-num">
+              <span class="telemetry-label">Puntuación perfecta</span>
+              <span class="telemetry-val telemetry-val-big" id="home-year-perfect">0</span>
+            </div>
+            <div class="telemetry-sep" aria-hidden="true"></div>
+            <div class="telemetry-item telemetry-item-goty">
+              <span class="telemetry-label">Favorito del año</span>
+              <span class="telemetry-val" id="home-year-goty">Sin elegir</span>
+            </div>
+            <div class="telemetry-sep" aria-hidden="true"></div>
+            <div class="telemetry-item telemetry-item-plat">
+              <span class="telemetry-label">Plataforma principal</span>
+              <span class="telemetry-val" id="home-year-platform">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="annual-col-rail">
+          <button id="btn-home-social-year" class="btn btn-primary btn-full" type="button">Compartir mi año</button>
+          <button id="btn-home-open-year" class="btn btn-secondary btn-full" type="button">
+            <span id="btn-home-open-year-text">Ver los 0</span>
+          </button>
+          <span class="rail-total-note"><span id="pill-total-games">0</span> terminados en total</span>
+        </div>
+      </div>
+
+      <!-- Now Playing Frontal 3D Ring Section (Max 6) -->
+      <section class="page-section now-playing-section">
+        <div class="orbit-wrapper">
+          <div class="orbit-top-header">
+            <h2 class="orbit-integrated-title shuffle-heading" id="orbit-shuffle-title" aria-label="Jugando">Jugando</h2>
+            <button id="btn-add-now-playing" class="btn-text-action orbit-add-trigger" type="button">+ Agregar juego</button>
+          </div>
+
+          <div id="now-playing-orbit-stage" class="orbit-stage" aria-label="Juegos en curso">
+            <div class="orbit-ambient-glow" aria-hidden="true"></div>
+            <div id="now-playing-orbit-items" class="orbit-items-layer"></div>
+          </div>
+
+          <div id="orbit-caption-bar" class="orbit-caption-bar is-empty">
+            <div class="orbit-caption-info">
+              <span id="orbit-caption-title" class="orbit-caption-title"></span>
+              <span id="orbit-caption-platform" class="orbit-caption-platform"></span>
+            </div>
+            <div id="orbit-caption-actions" class="orbit-caption-actions">
+              <button type="button" id="btn-orbit-finish" class="btn btn-primary btn-sm">Marcar terminado</button>
+              <button type="button" id="btn-orbit-remove" class="btn btn-secondary btn-sm">Quitar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Finished Games -->
+      <section class="page-section">
+        <div class="section-head">
+          <div class="section-head-left">
+            <h2 class="section-title">Últimos finalizados</h2>
+          </div>
+          <button id="btn-home-add" class="btn-text-action" type="button">+ Nuevo juego</button>
+        </div>
+
+        <div id="recent-games-list" class="games-list-container games-contact-sheet">
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Cargando...</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 1B: COLECCIONES (ABANICO + CUADRÍCULA + LISTA)
+         ==================================================================== -->
+    <section id="view-collections" class="app-view hidden">
+      <div class="view-top-bar">
+        <div class="breadcrumbs">
+          <button id="btn-collections-back" class="breadcrumb-link" type="button">← Inicio</button>
+          <span class="breadcrumb-separator">/</span>
+          <span>Colecciones de favoritos</span>
+        </div>
+
+        <button type="button" id="btn-bounce-add" class="btn btn-secondary btn-sm">+ Añadir a esta colección</button>
+      </div>
+
+      <section class="group-3x3-card-section">
+        <div class="section-head group-header-row">
+          <h1 class="period-title">Colecciones de favoritos</h1>
+
+          <div class="group-header-controls">
+            <div class="group-tabs-underline" role="tablist">
+              <button type="button" class="group-tab-btn active" data-group="Favoritos de toda la vida" id="tab-group-favoritos">
+                <span>De toda la vida</span>
+                <span class="group-badge-count" id="badge-count-favoritos">0</span>
+              </button>
+              <button type="button" class="group-tab-btn" data-group="Mejores soundtrack" id="tab-group-soundtrack">
+                <span>Soundtracks</span>
+                <span class="group-badge-count" id="badge-count-soundtrack">0</span>
+              </button>
+              <button type="button" class="group-tab-btn" data-group="Favoritos por Año" id="tab-group-year-favs">
+                <span>Por año</span>
+                <span class="group-badge-count" id="badge-count-year-favs">0</span>
+              </button>
+              <button type="button" class="group-tab-btn" data-group="Favoritos por Década" id="tab-group-decade-favs">
+                <span>Década</span>
+                <span class="group-badge-count" id="badge-count-decade-favs">0</span>
+              </button>
+            </div>
+
+            <div class="view-mode-switch" role="group" aria-label="Vista de colecciones">
+              <button type="button" class="view-mode-btn group-view-btn active" data-group-view="bounce">Abanico</button>
+              <button type="button" class="view-mode-btn group-view-btn" data-group-view="grid">Cuadrícula</button>
+              <button type="button" class="view-mode-btn group-view-btn" data-group-view="list">Lista</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BounceCards Interactive Showcase (Default) -->
+        <div id="group-bounce-wrap" class="group-bounce-wrap">
+          <div class="bounce-header-inline">
+            <h2 class="bounce-collection-title" id="bounce-collection-title">De toda la vida</h2>
+            <span class="bounce-collection-count" id="bounce-collection-count">0 juegos</span>
+          </div>
+
+          <div id="bounce-cards-stage" class="bounce-cards-stage" aria-label="Tarjetas de colección"></div>
+
+          <div class="bounce-caption-bar" id="bounce-caption-bar">
+            <span class="bounce-caption-title" id="bounce-caption-title">Pasa el cursor sobre una portada o haz clic para ver la ficha</span>
+            <span class="bounce-caption-meta" id="bounce-caption-meta"></span>
+          </div>
+        </div>
+
+        <!-- Same Grid / Text-List container as Annual Views -->
+        <div id="collections-games-list" class="games-list-container hidden"></div>
+      </section>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 2: JUEGOS POR AÑO / DÉCADA
+         ==================================================================== -->
+    <section id="view-year" class="app-view hidden">
+      <div class="view-top-bar">
+        <div class="breadcrumbs">
+          <button id="btn-year-back" class="breadcrumb-link" type="button">← Inicio</button>
+          <span class="breadcrumb-separator">/</span>
+          <span id="current-year-breadcrumb">2026</span>
+        </div>
+
+        <button id="btn-generate-social-image" class="btn btn-primary btn-sm" type="button">Compartir imagen</button>
+      </div>
+
+      <div class="period-header-block">
+        <div>
+          <h1 class="period-title" id="year-view-title">Juegos finalizados en 2026</h1>
+          <p class="period-subtitle" id="year-view-subtitle">0 videojuegos terminados</p>
+        </div>
+        <div class="perfect-summary-inline" id="year-perfect-pill">
+          <span id="year-perfect-count" class="perfect-count-highlight">0</span>
+          <span class="pill-label">puntuación perfecta</span>
+        </div>
+      </div>
+
+      <div class="view-filter-toolbar">
+        <input type="text" id="year-search-input" class="form-input form-input-compact filter-search-input" placeholder="Buscar título...">
+        <div class="filter-controls-group">
+          <select id="year-platform-filter" class="form-input form-input-compact form-select-compact" aria-label="Filtrar por plataforma">
+            <option value="all">Todas las plataformas</option>
+            <option value="pc">PC</option>
+            <option value="playstation">PlayStation</option>
+            <option value="xbox">Xbox</option>
+            <option value="nintendo">Nintendo</option>
+            <option value="other">Otros</option>
+          </select>
+          <select id="year-sort-select" class="form-input form-input-compact form-select-compact" aria-label="Ordenar juegos">
+            <option value="order-desc">Más recientes</option>
+            <option value="order-asc">Orden anual (#1 → último)</option>
+            <option value="rating-desc">Mejor nota</option>
+            <option value="title-asc">Título (A → Z)</option>
+          </select>
+          <div class="view-mode-switch" role="group" aria-label="Modo de vista">
+            <button type="button" class="view-mode-btn period-view-btn active" data-period-view="grid">Cuadrícula</button>
+            <button type="button" class="view-mode-btn period-view-btn" data-period-view="list">Lista</button>
+          </div>
+        </div>
+      </div>
+      <div id="year-filter-status" class="filter-status-bar hidden"></div>
+
+      <div id="year-games-list" class="games-list-container"></div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 3: ESTADÍSTICAS
+         ==================================================================== -->
+    <section id="view-stats" class="app-view hidden">
+      <div class="view-top-bar">
+        <div class="breadcrumbs">
+          <button id="btn-stats-back" class="breadcrumb-link" type="button">← Inicio</button>
+          <span class="breadcrumb-separator">/</span>
+          <span>Estadísticas</span>
+        </div>
+      </div>
+
+      <div class="stats-editorial-ledger">
+        <div class="ledger-col">
+          <span class="ledger-label">Juegos terminados</span>
+          <span class="ledger-num" id="stat-total-games">0</span>
+        </div>
+        <div class="ledger-divider" aria-hidden="true"></div>
+        <div class="ledger-col">
+          <span class="ledger-label">Años registrados</span>
+          <span class="ledger-num" id="stat-total-years">0</span>
+        </div>
+        <div class="ledger-divider" aria-hidden="true"></div>
+        <div class="ledger-col">
+          <span class="ledger-label">Puntuación perfecta</span>
+          <span class="ledger-num text-orange" id="stat-perfect-scores">0</span>
+        </div>
+      </div>
+
+      <div class="stats-two-col mt-4">
+        <div class="panel-sheet">
+          <h2 class="panel-title">Plataformas</h2>
+          <div id="stats-platform-breakdown" class="platform-breakdown-list"></div>
+        </div>
+
+        <div class="panel-sheet">
+          <h2 class="panel-title">Notas</h2>
+          <div id="stats-rating-breakdown" class="rating-histogram"></div>
+        </div>
+      </div>
+
+      <div class="panel-sheet mt-4">
+        <h2 class="panel-title">Por año</h2>
+        <div id="stats-years-breakdown" class="years-breakdown-grid"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 4: ACERCA DE MÍ (3D HOLOGRAPHIC PROFILE CARD)
+         ==================================================================== -->
+    <section id="view-about" class="app-view hidden">
+      <div class="view-top-bar">
+        <div class="breadcrumbs">
+          <button id="btn-about-back" class="breadcrumb-link" type="button">← Inicio</button>
+          <span class="breadcrumb-separator">/</span>
+          <span>Acerca de mí</span>
+        </div>
+
+        <button id="btn-toggle-about-editor" class="btn btn-secondary btn-sm" type="button">Editar perfil</button>
+      </div>
+
+      <div class="about-layout">
+        <!-- Interactive 3D Holographic ProfileCard -->
+        <div class="pc-stage" id="about-card-stage">
+          <div class="pc-card" id="about-profile-card">
+            <div class="pc-inside">
+              <div class="pc-icon-pattern" aria-hidden="true"></div>
+              <div class="pc-holo" aria-hidden="true"></div>
+              <div class="pc-glare" aria-hidden="true"></div>
+
+              <div class="pc-content">
+                <div class="pc-header-block">
+                  <h2 class="pc-name" id="pc-name">Tu Nombre</h2>
+                  <p class="pc-title" id="pc-title">Jugador &amp; Coleccionista</p>
+                </div>
+
+                <div class="pc-avatar-wrap">
+                  <img id="pc-avatar-img" class="pc-avatar" src="logo.png" alt="Retrato de perfil">
+                </div>
+
+                <div class="pc-user-info">
+                  <div class="pc-user-left">
+                    <div class="pc-mini-avatar">
+                      <img id="pc-mini-avatar-img" src="logo.png" alt="">
+                    </div>
+                    <div class="pc-user-meta">
+                      <span class="pc-handle" id="pc-handle">@usuario</span>
+                      <span class="pc-status">
+                        <span class="pc-status-dot"></span>
+                        <span id="pc-status-text">Jugando</span>
+                      </span>
+                    </div>
+                  </div>
+                  <button type="button" id="pc-contact-btn" class="pc-contact-btn">Contacto</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bio, Live Gaming Snapshot & Inline Editor -->
+        <div class="about-details-col">
+          <div class="about-bio-sheet">
+            <h1 class="about-heading" id="about-bio-heading">Sobre este diario</h1>
+            <p class="about-bio-text" id="about-bio-text">
+              Este es mi registro personal de videojuegos terminados. Guardo cada título que cierro, su fecha, mi nota y las colecciones que mejor representan lo que juego.
+            </p>
+
+            <div class="about-live-stats">
+              <div class="about-stat-cell">
+                <span class="about-stat-num" id="about-stat-total">0</span>
+                <span class="about-stat-label">terminados</span>
+              </div>
+              <div class="about-stat-cell">
+                <span class="about-stat-num text-orange" id="about-stat-year">0</span>
+                <span class="about-stat-label" id="about-stat-year-label">en 2026</span>
+              </div>
+              <div class="about-stat-cell">
+                <span class="about-stat-num" id="about-stat-perfect">0</span>
+                <span class="about-stat-label">con 10/10</span>
+              </div>
+              <div class="about-stat-cell">
+                <span class="about-stat-val" id="about-stat-platform">—</span>
+                <span class="about-stat-label">plataforma top</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inline Profile Editor (hidden until user clicks "Editar perfil") -->
+          <form id="about-editor-form" class="about-editor-sheet hidden">
+            <h3 class="about-editor-title">Personalizar tarjeta y bio</h3>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="about-input-name" class="form-label">Nombre</label>
+                <input type="text" id="about-input-name" class="form-input" maxlength="40" placeholder="Tu nombre">
+              </div>
+              <div class="form-group">
+                <label for="about-input-title" class="form-label">Subtítulo / Rol</label>
+                <input type="text" id="about-input-title" class="form-input" maxlength="50" placeholder="Ej: Jugador de RPGs">
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="about-input-handle" class="form-label">Usuario (@handle)</label>
+                <input type="text" id="about-input-handle" class="form-input" maxlength="32" placeholder="@tuusuario">
+              </div>
+              <div class="form-group">
+                <label for="about-input-status" class="form-label">Estado</label>
+                <input type="text" id="about-input-status" class="form-input" maxlength="28" placeholder="Online / Jugando...">
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="about-input-contact-text" class="form-label">Texto del botón</label>
+                <input type="text" id="about-input-contact-text" class="form-input" maxlength="20" placeholder="Contacto">
+              </div>
+              <div class="form-group">
+                <label for="about-input-contact-url" class="form-label">Enlace o correo</label>
+                <input type="text" id="about-input-contact-url" class="form-input" placeholder="https://... o correo@dominio.com">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Foto / Avatar</label>
+              <input type="hidden" id="about-input-avatar-value">
+              <div class="about-avatar-controls">
+                <div id="about-avatar-status" class="api-selected-badge" style="margin-top: 0; flex: 1;">
+                  <img id="about-avatar-preview-thumb" src="logo.png" alt="Avatar" class="api-selected-thumb" style="border-radius: 50%;">
+                  <div class="api-selected-info">
+                    <span id="about-avatar-status-title" class="api-selected-title">Sin foto cargada</span>
+                    <span id="about-avatar-status-sub" class="api-selected-tag">Opcional</span>
+                  </div>
+                </div>
+                <label for="about-input-avatar-file" class="btn btn-secondary btn-sm file-label" style="align-self: center;">
+                  <span>Subir foto</span>
+                  <input type="file" id="about-input-avatar-file" accept="image/*" style="display: none;">
+                </label>
+                <button type="button" id="btn-about-clear-avatar" class="btn btn-secondary btn-sm hidden" style="align-self: center;">Quitar</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="about-input-heading" class="form-label">Título del texto</label>
+              <input type="text" id="about-input-heading" class="form-input" maxlength="60" placeholder="Sobre este diario">
+            </div>
+
+            <div class="form-group">
+              <label for="about-input-bio" class="form-label">Acerca de mí</label>
+              <textarea id="about-input-bio" class="form-input form-textarea" rows="3" maxlength="500" placeholder="Cuéntale a quien visite tu diario qué juegas, tus géneros favoritos, etc."></textarea>
+            </div>
+
+            <div class="about-editor-actions">
+              <button type="button" id="btn-about-editor-cancel" class="btn btn-secondary btn-sm">Cancelar</button>
+              <button type="submit" class="btn btn-primary btn-sm">Guardar cambios</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    </main>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 1: REGISTRAR / EDITAR JUEGO
+       ==================================================================== -->
+  <div id="modal-game" class="modal-overlay hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-game-title" class="modal-heading">Nuevo juego</h3>
+        <button id="btn-modal-close" class="icon-btn-close" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" id="tab-btn-api" class="modal-tab-btn active">Buscar</button>
+        <button type="button" id="tab-btn-manual" class="modal-tab-btn">Manual</button>
+      </div>
+
+      <form id="game-form" class="game-form" novalidate>
+        <input type="hidden" id="form-game-id">
+        <input type="hidden" id="form-rawg-id">
+        <input type="hidden" id="form-cover-hidden">
+
+        <!-- METHOD 1: API SEARCH -->
+        <div id="method-api-section" class="form-method-section">
+          <div class="form-group">
+            <label for="form-title-api" class="form-label">Buscar videojuego</label>
+            <div class="input-with-button">
+              <input type="text" id="form-title-api" class="form-input" placeholder="Ej: Bloodborne, Elden Ring, Zelda..." autocomplete="off">
+              <button type="button" id="btn-rawg-search" class="btn btn-secondary">Buscar</button>
+            </div>
+
+            <div id="rawg-suggestions" class="rawg-suggestions hidden">
+              <div id="rawg-suggestions-loading" class="rawg-suggestions-loading hidden">
+                <div class="spinner-sm"></div>
+                <span>Buscando...</span>
+              </div>
+              <div id="rawg-suggestions-list" class="rawg-suggestions-list"></div>
+            </div>
+          </div>
+
+          <div id="api-selected-badge" class="api-selected-badge hidden">
+            <img id="api-selected-cover-img" src="" alt="Portada" class="api-selected-thumb">
+            <div class="api-selected-info">
+              <span id="api-selected-title" class="api-selected-title">Título del juego</span>
+              <span class="api-selected-tag">Portada lista</span>
+            </div>
+            <button type="button" id="btn-clear-api-selection" class="icon-btn-close" title="Cambiar juego">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- METHOD 2: MANUAL -->
+        <div id="method-manual-section" class="form-method-section hidden">
+          <div class="form-group">
+            <label for="form-title-manual" class="form-label">Título</label>
+            <input type="text" id="form-title-manual" class="form-input" placeholder="Nombre del videojuego">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Portada</label>
+            <div class="manual-image-uploader">
+              <label for="form-file-input" class="btn btn-secondary file-upload-btn">
+                <span>Subir imagen desde el equipo</span>
+                <input type="file" id="form-file-input" accept="image/*" style="display: none;">
+              </label>
+              <input type="url" id="form-cover-url" class="form-input" placeholder="O pega una URL de imagen (https://...)">
+            </div>
+
+            <div id="manual-preview-container" class="manual-preview-container hidden">
+              <div class="manual-thumb-wrapper">
+                <img id="manual-preview-img" src="" alt="Vista previa">
+              </div>
+              <div class="manual-preview-meta">
+                <span id="manual-preview-status" class="text-orange">Imagen cargada</span>
+                <button type="button" id="btn-clear-manual-img" class="btn btn-secondary btn-sm">Quitar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMMON FIELDS -->
+        <div class="form-group">
+          <label for="form-platform" class="form-label">Plataforma</label>
+          <select id="form-platform" class="form-input form-select" required>
+            <option value="PC">PC</option>
+            <option value="PlayStation Retro">PlayStation Retro</option>
+            <option value="PlayStation 5">PlayStation 5</option>
+            <option value="PlayStation 4">PlayStation 4</option>
+            <option value="PlayStation 3">PlayStation 3</option>
+            <option value="Xbox Retro">Xbox Retro</option>
+            <option value="Xbox Series X/S">Xbox Series X/S</option>
+            <option value="Xbox One">Xbox One</option>
+            <option value="Xbox 360">Xbox 360</option>
+            <option value="Nintendo Retro">Nintendo Retro</option>
+            <option value="Nintendo Switch 2">Nintendo Switch 2</option>
+            <option value="Nintendo Switch">Nintendo Switch</option>
+            <option value="Mobile (iOS/Android)">Mobile (iOS/Android)</option>
+            <option value="Otros">Otros</option>
+          </select>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="form-date" class="form-label">Fecha de término</label>
+              <label class="inline-check-label" for="form-no-exact-date">
+                <input type="checkbox" id="form-no-exact-date">
+                <span>Sin fecha exacta</span>
+              </label>
+            </div>
+            <input type="date" id="form-date" class="form-input">
+          </div>
+
+          <div class="form-group">
+            <label for="form-decade" class="form-label">Década</label>
+            <select id="form-decade" class="form-input form-select">
+              <option value="2020s">2020s</option>
+              <option value="2010s">2010s</option>
+              <option value="2000s">2000s</option>
+              <option value="1990s">1990s</option>
+              <option value="1980s">1980s</option>
+              <option value="1970s">1970s</option>
+              <option value="1960s">1960s</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group rating-form-group">
+          <div class="rating-header">
+            <label class="form-label">Nota</label>
+            <div class="rating-score-display">
+              <span id="rating-label-display" class="rating-label-pill">Muy bueno</span>
+              <span id="rating-number-display" class="rating-score-badge">8</span>
+              <span class="rating-score-max">/ 10</span>
+            </div>
+          </div>
+          <div class="rating-stars-interactive peek-rating" id="rating-stars-container" role="radiogroup" aria-label="Calificación del 1 al 10"></div>
+          <input type="hidden" id="form-rating-value" value="8">
+        </div>
+
+        <div class="form-group">
+          <label for="form-comment" class="form-label">Comentario breve <span class="field-hint">(opcional, aparece en la tarjeta)</span></label>
+          <textarea id="form-comment" class="form-input form-textarea" rows="2" maxlength="180" placeholder="Una línea sobre qué te pareció..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Colecciones</label>
+          <div class="groups-checkbox-grid">
+            <label class="group-checkbox-card" id="label-group-favoritos">
+              <input type="checkbox" name="game-group" value="Favoritos de toda la vida" id="chk-group-favoritos">
+              <div class="group-checkbox-info">
+                <span class="group-checkbox-title">Favoritos de toda la vida</span>
+                <span class="group-checkbox-count" id="count-group-favoritos">0/9</span>
+              </div>
+            </label>
+            <label class="group-checkbox-card" id="label-group-soundtrack">
+              <input type="checkbox" name="game-group" value="Mejores soundtrack" id="chk-group-soundtrack">
+              <div class="group-checkbox-info">
+                <span class="group-checkbox-title">Mejores soundtrack</span>
+                <span class="group-checkbox-count" id="count-group-soundtrack">0/9</span>
+              </div>
+            </label>
+            <label class="group-checkbox-card" id="label-chk-year-fav">
+              <input type="checkbox" id="form-chk-year-fav">
+              <div class="group-checkbox-info">
+                <span class="group-checkbox-title">Favorito del año</span>
+                <span class="group-checkbox-count" id="desc-year-fav">Mejor de su año</span>
+              </div>
+            </label>
+            <label class="group-checkbox-card" id="label-chk-decade-fav">
+              <input type="checkbox" id="form-chk-decade-fav">
+              <div class="group-checkbox-info">
+                <span class="group-checkbox-title">Favorito de la década</span>
+                <span class="group-checkbox-count" id="desc-decade-fav">Mejor de su década</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-modal-cancel" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" id="btn-modal-submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 2: COMPARTIR AÑO / DÉCADA
+       ==================================================================== -->
+  <div id="modal-social" class="modal-overlay hidden">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <h3 id="social-modal-title" class="modal-heading">Compartir año</h3>
+        <button id="btn-social-close" class="icon-btn-close" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="social-studio-controls">
+          <div class="studio-format-tabs">
+            <button type="button" class="studio-format-btn active" data-format="horizontal">Horizontal (4 col)</button>
+            <button type="button" class="studio-format-btn" data-format="feed">Feed 4:5 (3 col)</button>
+            <button type="button" class="studio-format-btn" data-format="story">Story 9:16 (2 col)</button>
+          </div>
+
+          <div class="studio-control-row">
+            <select id="social-sort-select" class="form-input form-input-compact form-select-compact" aria-label="Orden">
+              <option value="order-asc">Orden anual (#1 → último)</option>
+              <option value="rating-desc">Mejor nota</option>
+              <option value="order-desc">Más recientes</option>
+            </select>
+
+            <input type="text" id="social-handle-input" class="form-input form-input-compact" placeholder="@tuusuario" maxlength="32" style="width: 150px;">
+
+            <label class="studio-toggle-check">
+              <input type="checkbox" id="social-toggle-ratings" checked>
+              <span>Notas</span>
+            </label>
+            <label class="studio-toggle-check">
+              <input type="checkbox" id="social-toggle-order" checked>
+              <span>Orden</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="social-canvas-wrapper">
+          <div id="social-showcase-card" class="social-showcase-canvas format-horizontal">
+            <div class="showcase-summary-bar">
+              <div class="summary-item">
+                <span class="summary-val text-orange" id="social-summary-year">2026</span>
+                <span class="summary-lbl">Año</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-val" id="social-games-count">0</span>
+                <span class="summary-lbl">Terminados</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-val text-orange" id="social-perfect-count">0</span>
+                <span class="summary-lbl">Puntuación perfecta</span>
+              </div>
+              <div class="summary-item" id="social-fav-platform-item">
+                <span class="summary-val" id="social-top-platform">—</span>
+                <span class="summary-lbl">Plataforma principal</span>
+              </div>
+            </div>
+
+            <div id="social-games-grid" class="social-shelf-grid"></div>
+
+            <div class="showcase-branding-footer">
+              <span>No Longer In Backlog</span>
+              <span class="social-footer-right">
+                <span id="social-handle-display" class="text-orange"></span>
+                <span id="social-timestamp-tag">2026</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div id="social-saved-info" class="social-saved-info hidden">
+          <span>
+            Imagen guardada en Descargas.
+            <a id="saved-server-link" href="#" target="_blank">Abrir archivo</a>
+          </span>
+        </div>
+      </div>
+
+      <div class="modal-footer social-footer">
+        <button type="button" id="btn-social-cancel" class="btn btn-secondary">Cerrar</button>
+        <button type="button" id="btn-open-social-img" class="btn btn-secondary">Abrir</button>
+        <button type="button" id="btn-copy-social-img" class="btn btn-secondary">Copiar</button>
+        <button type="button" id="btn-download-social-img" class="btn btn-primary">Descargar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 3: DETALLE DE JUEGO Y TARJETA PARA COMPARTIR
+       ==================================================================== -->
+  <div id="modal-game-detail" class="modal-overlay hidden">
+    <div class="modal-dialog modal-dialog-lg detail-modal-dialog">
+      <div class="modal-header">
+        <h3 id="detail-modal-heading" class="modal-heading">Detalle</h3>
+        <button id="btn-detail-close" class="icon-btn-close" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="modal-body detail-modal-body">
+        <!-- Format & Accent Controls (Clean, no uppercase kickers) -->
+        <div class="detail-format-bar">
+          <div class="studio-format-tabs">
+            <button type="button" class="detail-format-btn" data-detail-format="horizontal">16:9</button>
+            <button type="button" class="detail-format-btn active" data-detail-format="story">9:16</button>
+          </div>
+
+          <div class="detail-control-cluster">
+            <div class="studio-format-tabs">
+              <button type="button" class="detail-accent-btn active" data-detail-accent="auto">
+                <span class="accent-swatch-dot" id="detail-accent-swatch"></span>
+                <span>Color portada</span>
+              </button>
+              <button type="button" class="detail-accent-btn" data-detail-accent="orange">
+                <span class="accent-swatch-dot" style="background: #ff6a00;"></span>
+                <span>Naranja</span>
+              </button>
+            </div>
+            <span class="detail-res-badge" id="detail-res-badge">1080 × 1920</span>
+          </div>
+        </div>
+
+        <!-- Card Preview -->
+        <div class="detail-card-capture-wrap">
+          <div id="detail-share-card" class="detail-share-card format-story">
+            <div class="detail-split-layout">
+              <!-- Full-Bleed High-Res Artwork -->
+              <div class="detail-art-col" id="detail-art-col">
+                <img id="detail-cover-img" class="detail-art-img" src="" alt="Portada del videojuego" crossorigin="anonymous">
+                <div class="detail-art-fade" aria-hidden="true"></div>
+
+                <div class="detail-floating-stamp" id="detail-floating-stamp">
+                  <span id="detail-share-badge">Completado · #1</span>
+                </div>
+              </div>
+
+              <!-- Card Info -->
+              <div class="detail-info-col">
+                <div class="detail-title-group">
+                  <h2 id="detail-game-title" class="detail-title-text">Título del videojuego</h2>
+                  <div class="detail-honor-badges" id="detail-honor-badges"></div>
+                </div>
+
+                <!-- Metadata -->
+                <div class="detail-meta-strip">
+                  <div class="meta-col meta-col-platform">
+                    <span class="meta-label">Plataforma</span>
+                    <span class="meta-value" id="detail-platform-badge">PC</span>
+                  </div>
+                  <div class="meta-divider" aria-hidden="true"></div>
+                  <div class="meta-col meta-col-date">
+                    <span class="meta-label">Terminado</span>
+                    <span class="meta-value" id="detail-real-date">—</span>
+                  </div>
+                  <div class="meta-divider" aria-hidden="true"></div>
+                  <div class="meta-col meta-col-log">
+                    <span class="meta-label">Orden</span>
+                    <span class="meta-value meta-value-accent" id="detail-date-value">#1</span>
+                  </div>
+                </div>
+
+                <!-- Optional Short Comment (IBM Plex Mono italic) -->
+                <div id="detail-comment-box" class="detail-comment-box hidden">
+                  <p id="detail-comment-text" class="detail-comment-text"></p>
+                </div>
+
+                <!-- Compact Score Block -->
+                <div class="detail-score-box">
+                  <div class="detail-score-top">
+                    <span class="detail-score-label">Nota personal</span>
+                    <div class="detail-rating-display">
+                      <span id="detail-rating-num" class="detail-rating-big">10</span>
+                      <span class="detail-rating-max">/ 10</span>
+                    </div>
+                  </div>
+                  <div class="detail-score-segments" id="detail-score-segments" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Clean Single-Line Footer (No fake barcode or serial) -->
+            <div class="detail-share-footer">
+              <span class="detail-footer-brand">No Longer In Backlog</span>
+              <span class="detail-footer-sub">
+                <span id="detail-handle-tag" class="detail-handle-accent"></span>
+                <span id="detail-timestamp-tag">2026</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Award Toggles Outside Capture Area -->
+        <div class="detail-interactive-bar">
+          <div class="detail-fav-actions">
+            <button type="button" id="btn-detail-fav-year" class="btn btn-fav-badge-action">
+              <span id="detail-fav-year-text">Favorito del año</span>
+            </button>
+            <button type="button" id="btn-detail-fav-decade" class="btn btn-fav-badge-action">
+              <span id="detail-fav-decade-text">Favorito de la década</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer detail-modal-footer">
+        <button type="button" id="btn-detail-cancel" class="btn btn-secondary">Cerrar</button>
+        <button type="button" id="btn-detail-edit" class="btn btn-secondary">Editar</button>
+        <button type="button" id="btn-detail-copy-img" class="btn btn-secondary">Copiar</button>
+        <button type="button" id="btn-detail-download-img" class="btn btn-primary">Descargar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 4: SELECTOR DE FAVORITO
+       ==================================================================== -->
+  <div id="modal-picker-fav" class="modal-overlay hidden">
+    <div class="modal-dialog modal-picker-container">
+      <div class="modal-header">
+        <h3 class="modal-heading" id="picker-fav-title">Elegir favorito</h3>
+        <button id="btn-picker-fav-close" class="icon-btn-close" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="picker-fav-desc" id="picker-fav-desc">Selecciona un juego para esta colección:</p>
+        <div class="picker-fav-list" id="picker-fav-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-picker-fav-cancel" class="btn btn-secondary">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 5: VISTA PREVIA DE IMAGEN GENERADA
+       ==================================================================== -->
+  <div id="modal-image-result" class="modal-overlay hidden">
+    <div class="modal-dialog modal-result-dialog">
+      <div class="modal-header">
+        <h3 class="modal-heading" id="result-modal-title">Imagen lista</h3>
+        <button id="btn-result-modal-close" class="icon-btn-close" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body modal-result-body">
+        <div class="result-image-preview-wrapper">
+          <img id="result-preview-image" src="" alt="Vista previa">
+        </div>
+        <p class="result-save-note">Guardada en Descargas y respaldada localmente.</p>
+      </div>
+      <div class="modal-footer result-modal-footer">
+        <button type="button" id="btn-result-close" class="btn btn-secondary">Cerrar</button>
+        <a id="btn-result-open-tab" href="#" target="_blank" class="btn btn-secondary">Abrir en pestaña</a>
+        <a id="btn-result-download-direct" href="#" download="imagen.png" class="btn btn-primary">Descargar PNG</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL 6: AGREGAR A JUGANDO ACTUALMENTE
+       ==================================================================== -->
+  <div id="modal-now-playing" class="modal-overlay hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-heading">Jugando</h3>
+        <button id="btn-np-close" class="icon-btn-close" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" id="np-tab-api" class="modal-tab-btn active">Buscar juego</button>
+        <button type="button" id="np-tab-manual" class="modal-tab-btn">Agregar manual</button>
+      </div>
+
+      <form id="now-playing-form" class="game-form" autocomplete="off">
+        <input type="hidden" id="np-cover-hidden">
+        <input type="hidden" id="np-rawg-id-hidden">
+
+        <!-- METHOD 1: BUSCAR JUEGO -->
+        <div id="np-method-api" class="form-method-section">
+          <div class="form-group">
+            <label for="np-title-input" class="form-label">Buscar juego</label>
+            <div class="input-with-button">
+              <input type="text" id="np-title-input" class="form-input" placeholder="Ej: Silksong, Persona 5, Metroid...">
+              <button type="button" id="btn-np-rawg-search" class="btn btn-secondary">Buscar</button>
+            </div>
+            <div id="np-rawg-suggestions" class="rawg-suggestions hidden"></div>
+          </div>
+
+          <div id="np-preview-badge" class="api-selected-badge hidden">
+            <img id="np-preview-img" src="" alt="Portada" class="api-selected-thumb">
+            <div class="api-selected-info">
+              <span id="np-preview-title" class="api-selected-title">Portada seleccionada</span>
+              <span class="api-selected-tag">Listo para agregar</span>
+            </div>
+            <button type="button" id="btn-np-clear-cover" class="icon-btn-close" title="Quitar portada">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- METHOD 2: AGREGAR MANUAL -->
+        <div id="np-method-manual" class="form-method-section hidden">
+          <div class="form-group">
+            <label for="np-title-manual" class="form-label">Título</label>
+            <input type="text" id="np-title-manual" class="form-input" placeholder="Nombre del videojuego">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Portada</label>
+            <div class="about-avatar-controls">
+              <input type="url" id="np-cover-url" class="form-input" placeholder="Pega una URL (https://...)">
+              <label for="np-cover-file" class="btn btn-secondary btn-sm file-label">
+                <span>Subir</span>
+                <input type="file" id="np-cover-file" accept="image/*" style="display: none;">
+              </label>
+            </div>
+          </div>
+
+          <div id="np-manual-preview" class="api-selected-badge hidden">
+            <img id="np-manual-preview-img" src="" alt="Portada" class="api-selected-thumb">
+            <div class="api-selected-info">
+              <span class="api-selected-title">Portada cargada</span>
+              <span class="api-selected-tag">Listo para agregar</span>
+            </div>
+            <button type="button" id="btn-np-clear-manual" class="icon-btn-close" title="Quitar portada">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="np-platform" class="form-label">Plataforma</label>
+          <select id="np-platform" class="form-input form-select">
+            <option value="PC">PC</option>
+            <option value="PlayStation Retro">PlayStation Retro</option>
+            <option value="PlayStation 5">PlayStation 5</option>
+            <option value="PlayStation 4">PlayStation 4</option>
+            <option value="PlayStation 3">PlayStation 3</option>
+            <option value="Xbox Retro">Xbox Retro</option>
+            <option value="Xbox Series X/S">Xbox Series X/S</option>
+            <option value="Xbox One">Xbox One</option>
+            <option value="Xbox 360">Xbox 360</option>
+            <option value="Nintendo Retro">Nintendo Retro</option>
+            <option value="Nintendo Switch 2">Nintendo Switch 2</option>
+            <option value="Nintendo Switch">Nintendo Switch</option>
+            <option value="Mobile (iOS/Android)">Mobile (iOS/Android)</option>
+            <option value="Otros">Otros</option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-np-cancel" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Agregar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Application Logic -->
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

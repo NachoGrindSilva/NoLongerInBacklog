@@ -1,0 +1,12 @@
+# Node & Local Secrets
+node_modules/
+.env
+backlog.db
+public/downloads/
+scratch/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
