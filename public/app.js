@@ -3029,6 +3029,7 @@
   function openGameDetailModal(game) {
     if (!game) return;
     currentDetailGame = game;
+    if (isReadOnlyMode) detailExportFormat = 'story';
 
     const modalDetail = document.getElementById('modal-game-detail');
     const modalHeading = document.getElementById('detail-modal-heading');
