@@ -43,7 +43,7 @@
     'Padre y gamer': 'Father & Gamer',
     '33, Padre y Gamer': '33, Father & Gamer',
     'Jugador & Coleccionista': 'Gamer & Collector',
-    'Este es mi intento por llevar un registro de los videojuegos que he terminado a lo largo de mi vida. Si algún día no estoy, pueden encontrar un poco de mí recorriendo estas calles.': 'This is my attempt to keep a record of the video games I have finished throughout my life. If one day I am no longer here, you can find a piece of me walking these streets.',
+    'Este es mi intento por llevar un registro de los videojuegos que he terminado a lo largo de mi vida. Si algún día no estoy, pueden encontrar un poco de mí en cada uno.': 'This is my attempt to keep a record of the video games I have finished throughout my life. If one day I am no longer here, you can find a piece of me in each one of them.',
     'Este es mi registro personal de videojuegos terminados. Guardo cada título que cierro, su fecha, mi nota y las colecciones que mejor representan lo que juego.': 'This is my personal log of finished video games. I keep every title I beat, its completion date, my rating, and the collections that best represent what I play.',
 
     // Home Annual Sheet

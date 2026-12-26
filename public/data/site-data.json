@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-26T15:14:36.150Z",
+  "exportedAt": "2026-12-26T21:40:24.782Z",
   "games": [
     {
       "id": "game-1798298009005-d97dbbb5",
@@ -638,7 +638,7 @@
         "Xbox Series S/X"
       ],
       "genre": "Adventure, Action, RPG",
-      "isYearFavorite": false,
+      "isYearFavorite": true,
       "isDecadeFavorite": false,
       "isDecadeOnly": false,
       "groups": []
@@ -1280,19 +1280,17 @@
       "rating": 10,
       "recommendation": "yes",
       "comment": "",
-      "releaseYear": "2024",
+      "releaseYear": "2020s",
       "availablePlatforms": [
-        "PC",
-        "PlayStation 5",
-        "Xbox One",
-        "PlayStation 4",
-        "Xbox Series S/X"
+        "Xbox Series X/S"
       ],
-      "genre": "Strategy, Adventure, Action, RPG",
+      "genre": "",
       "isYearFavorite": false,
       "isDecadeFavorite": false,
       "isDecadeOnly": false,
-      "groups": []
+      "groups": [
+        "Mejores soundtrack"
+      ]
     },
     {
       "id": "game-1798298009361-fedf6f2d",
@@ -1605,31 +1603,6 @@
         "macOS"
       ],
       "genre": "Indie, Platformer, Adventure, Action",
-      "isYearFavorite": false,
-      "isDecadeFavorite": false,
-      "isDecadeOnly": false,
-      "groups": []
-    },
-    {
-      "id": "game-1798298009445-f8102e88",
-      "rawgId": "977470",
-      "title": "Elden Ring: Shadow of the Erdtree",
-      "coverImage": "https://media.rawg.io/media/screenshots/0ba/0bae7160eedc1f7d85a8d2db70cf1ec9.jpg",
-      "platform": "Xbox Series X/S",
-      "category": "Terminado",
-      "dateCompleted": "2024-12-21",
-      "rating": 10,
-      "recommendation": "yes",
-      "comment": "",
-      "releaseYear": "2024",
-      "availablePlatforms": [
-        "PC",
-        "PlayStation 5",
-        "Xbox One",
-        "PlayStation 4",
-        "Xbox Series S/X"
-      ],
-      "genre": "Action, RPG",
       "isYearFavorite": false,
       "isDecadeFavorite": false,
       "isDecadeOnly": false,
@@ -2024,7 +1997,7 @@
         "Xbox Series S/X"
       ],
       "genre": "Adventure, Action, RPG",
-      "isYearFavorite": false,
+      "isYearFavorite": true,
       "isDecadeFavorite": false,
       "isDecadeOnly": false,
       "groups": []
@@ -3218,7 +3191,7 @@
         "PlayStation 4"
       ],
       "genre": "Shooter, Adventure, Action",
-      "isYearFavorite": false,
+      "isYearFavorite": true,
       "isDecadeFavorite": false,
       "isDecadeOnly": false,
       "groups": []
@@ -3592,7 +3565,7 @@
         "Xbox Series S/X"
       ],
       "genre": "Action, RPG",
-      "isYearFavorite": false,
+      "isYearFavorite": true,
       "isDecadeFavorite": false,
       "isDecadeOnly": false,
       "groups": []
@@ -5128,7 +5101,7 @@
         "Nintendo Switch"
       ],
       "genre": "Adventure, Action",
-      "isYearFavorite": false,
+      "isYearFavorite": true,
       "isDecadeFavorite": false,
       "isDecadeOnly": false,
       "groups": []
@@ -5350,19 +5323,19 @@
     {
       "id": "game-1798298007422-78f5eb57",
       "rawgId": "930477",
-      "title": "God of War 2018",
-      "coverImage": "https://media.rawg.io/media/screenshots/6c2/6c22cbdcb195414db8f60825034462ec.jpg",
+      "title": "God of War (2018)",
+      "coverImage": "https://media.rawg.io/media/games/4be/4be6a6ad0364751a96229c56bf69be59.jpg",
       "platform": "PlayStation 4",
       "category": "Terminado",
       "dateCompleted": "2018-03-10",
       "rating": 7,
       "recommendation": "yes",
       "comment": "",
-      "releaseYear": "2023",
+      "releaseYear": "2010s",
       "availablePlatforms": [
-        "Web"
+        "PlayStation 4"
       ],
-      "genre": "Simulation",
+      "genre": "",
       "isYearFavorite": false,
       "isDecadeFavorite": false,
       "isDecadeOnly": false,
@@ -5704,18 +5677,17 @@
       "rating": 10,
       "recommendation": "yes",
       "comment": "",
-      "releaseYear": "2015",
+      "releaseYear": "2010s",
       "availablePlatforms": [
-        "PC",
-        "Xbox One",
-        "PlayStation 4",
-        "PlayStation 3"
+        "PlayStation 4"
       ],
-      "genre": "Action, RPG",
-      "isYearFavorite": false,
+      "genre": "",
+      "isYearFavorite": true,
       "isDecadeFavorite": false,
       "isDecadeOnly": false,
-      "groups": []
+      "groups": [
+        "Favoritos de toda la vida"
+      ]
     },
     {
       "id": "game-1798298007556-c09e036d",
@@ -6110,7 +6082,7 @@
         "PlayStation 4"
       ],
       "genre": "Action, RPG",
-      "isYearFavorite": false,
+      "isYearFavorite": true,
       "isDecadeFavorite": false,
       "isDecadeOnly": false,
       "groups": []
@@ -7102,19 +7074,19 @@
     {
       "id": "game-1798298007994-88aa5c40",
       "rawgId": "737440",
-      "title": "Resident Evil 0",
-      "coverImage": "https://media.rawg.io/media/screenshots/e90/e908381045fe550503f123ae3266c307.jpg",
+      "title": "Resident Evil Zero",
+      "coverImage": "https://media.rawg.io/media/games/a75/a75877770cdef1d4b279d67317ecfd69.jpg",
       "platform": "Xbox One",
       "category": "Terminado",
       "dateCompleted": "2020-09-01",
       "rating": 10,
       "recommendation": "yes",
       "comment": "",
-      "releaseYear": "",
+      "releaseYear": "2000s",
       "availablePlatforms": [
-        "PC"
+        "Xbox One"
       ],
-      "genre": "Shooter, Adventure, Action",
+      "genre": "",
       "isYearFavorite": false,
       "isDecadeFavorite": false,
       "isDecadeOnly": false,
@@ -9368,6 +9340,6 @@
     "contactUrl": "https://x.com/NachoGrind",
     "avatarUrl": "/uploads/avatars/1798232277828-k3dzybc9v.jpg",
     "heading": "A cerca de mí",
-    "bio": "Este es mi intento por llevar un registro de los videojuegos que he terminado a lo largo de mi vida. Si algún día no estoy, pueden encontrar un poco de mí recorriendo estas calles."
+    "bio": "Este es mi intento por llevar un registro de los videojuegos que he terminado a lo largo de mi vida. Si algún día no estoy, pueden encontrar un poco de mí en cada uno."
   }
 }
