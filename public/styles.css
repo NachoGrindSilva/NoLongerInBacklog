@@ -4270,13 +4270,27 @@ body.landing-open {
 
   .annual-hairline-strip {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 10px;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
     padding-top: 10px;
   }
   .annual-hairline-strip .telemetry-sep { display: none; }
+  .annual-hairline-strip .telemetry-item-num { order: 1; }
+  .annual-hairline-strip .telemetry-item-plat { order: 2; }
+  .annual-hairline-strip .telemetry-item-goty {
+    order: 3;
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+  .annual-hairline-strip .telemetry-item-goty .telemetry-val {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    line-height: 1.3;
+  }
   .annual-hairline-strip .telemetry-label { font-size: 0.62rem; }
-  .annual-hairline-strip .telemetry-val { font-size: 0.78rem; }
+  .annual-hairline-strip .telemetry-val { font-size: 0.82rem; }
   .annual-hairline-strip .telemetry-val-big { font-size: 1.35rem; }
 
   .stats-editorial-ledger {
@@ -4313,4 +4327,33 @@ body.landing-open {
 
   .detail-art-col { min-height: 220px; order: -1; }
   .group-3x3-grid { gap: 6px; padding: 12px; }
+}
+
+/* Custom Platform Brand Icons (Xbox, PlayStation, Nintendo, PC) */
+.platform-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.platform-brand-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  mix-blend-mode: lighten;
+  border-radius: 3px;
+}
+
+.platform-brand-icon.is-sm {
+  width: 15px;
+  height: 15px;
+}
+
+.platform-brand-icon.is-lg {
+  width: 24px;
+  height: 24px;
 }

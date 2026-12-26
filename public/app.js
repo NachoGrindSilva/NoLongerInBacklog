@@ -241,6 +241,23 @@
     return { brand: 'other', class: 'platform-other', badgeClass: 'badge-other', label: platformName, color: '#ff6a00' };
   }
 
+  const PLATFORM_ICON_MAP = {
+    xbox: './icons/xbox.jpg',
+    playstation: './icons/playstation.jpg',
+    nintendo: './icons/nintendo.jpg',
+    pc: './icons/pc.jpg',
+  };
+
+  function getPlatformIconHtml(platformOrBrand, sizeClass = '') {
+    if (!platformOrBrand) return '';
+    const key = PLATFORM_ICON_MAP[platformOrBrand]
+      ? platformOrBrand
+      : getPlatformTheme(platformOrBrand).brand;
+    const src = PLATFORM_ICON_MAP[key];
+    if (!src) return '';
+    return `<img class="platform-brand-icon ${sizeClass}" src="${src}" alt="" aria-hidden="true">`;
+  }
+
   function shortenPlatform(name) {
     return (name || '')
       .replace('PlayStation 5', 'PS5')
@@ -1030,7 +1047,9 @@
         const counts = {};
         yearGames.forEach(g => { counts[g.platform] = (counts[g.platform] || 0) + 1; });
         const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-        platEl.textContent = top ? shortenPlatform(top[0]) : '—';
+        platEl.innerHTML = top
+          ? `<span class="platform-with-icon">${getPlatformIconHtml(top[0])}<span>${escapeHtml(shortenPlatform(top[0]))}</span></span>`
+          : '—';
       } else {
         platEl.textContent = '—';
       }
@@ -1237,7 +1256,9 @@
     }
 
     if (titleEl) titleEl.textContent = item.title;
-    if (platEl) platEl.textContent = shortenPlatform(item.platform);
+    if (platEl) {
+      platEl.innerHTML = `<span class="platform-with-icon">${getPlatformIconHtml(item.platform, 'is-sm')}<span>${escapeHtml(shortenPlatform(item.platform))}</span></span>`;
+    }
     if (bar) bar.classList.remove('is-empty');
   }
 
@@ -1776,7 +1797,7 @@
 
             <div class="card-bottom-meta-row">
               <div class="game-meta-line">
-                <span class="platform-dot" style="background-color: ${theme.color};"></span>
+                ${getPlatformIconHtml(game.platform, 'is-sm') || `<span class="platform-dot" style="background-color: ${theme.color};"></span>`}
                 <span>${escapeHtml(shortenPlatform(game.platform).toUpperCase())}</span>
                 <span class="meta-dot-sep">·</span>
                 <span>${escapeHtml(formattedDate)}</span>
@@ -1824,7 +1845,7 @@
           ${game.isDecadeFavorite && gameDecade ? `<span class="list-honor-tag is-decade" title="Favorito ${escapeHtml(gameDecade)}">♛ ${escapeHtml(gameDecade)}</span>` : ''}
         </div>
         <span class="list-col-platform">
-          <span class="platform-dot" style="background-color: ${theme.color};"></span>
+          ${getPlatformIconHtml(game.platform, 'is-sm') || `<span class="platform-dot" style="background-color: ${theme.color};"></span>`}
           <span>${escapeHtml(shortenPlatform(game.platform))}</span>
         </span>
         <span class="list-col-date">${escapeHtml(formattedDate)}</span>
@@ -1969,7 +1990,7 @@
         return `
           <div class="platform-bar-row">
             <div class="platform-bar-header">
-              <span style="color: ${data.color};">${displayName}</span>
+              <span class="platform-with-icon" style="color: ${data.color};">${getPlatformIconHtml(key, 'is-lg')}<span>${displayName}</span></span>
               <span>${data.count} (${pct}%)</span>
             </div>
             <div class="platform-progress-bg">
@@ -3122,7 +3143,9 @@
 
     if (modalHeading) modalHeading.textContent = game.title;
     if (detailGameTitle) detailGameTitle.textContent = game.title;
-    if (detailPlatformBadge) detailPlatformBadge.textContent = shortenPlatform(game.platform);
+    if (detailPlatformBadge) {
+      detailPlatformBadge.innerHTML = `<span class="platform-with-icon">${getPlatformIconHtml(game.platform, 'is-sm')}<span>${escapeHtml(shortenPlatform(game.platform))}</span></span>`;
+    }
     if (detailRealDate) detailRealDate.textContent = formattedDate;
     if (detailDateValue) detailDateValue.textContent = orderTag;
     if (detailShareBadge) detailShareBadge.textContent = orderNum ? `Completado · ${orderTag}` : 'Completado';
