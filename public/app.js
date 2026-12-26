@@ -242,10 +242,10 @@
   }
 
   const PLATFORM_ICON_MAP = {
-    xbox: './icons/xbox.jpg',
-    playstation: './icons/playstation.jpg',
-    nintendo: './icons/nintendo.jpg',
-    pc: './icons/pc.jpg',
+    xbox: './icons/xbox.png',
+    playstation: './icons/playstation.png',
+    nintendo: './icons/nintendo.png',
+    pc: './icons/pc.png',
   };
 
   function getPlatformIconHtml(platformOrBrand, sizeClass = '') {
@@ -1797,7 +1797,7 @@
 
             <div class="card-bottom-meta-row">
               <div class="game-meta-line">
-                ${getPlatformIconHtml(game.platform, 'is-sm') || `<span class="platform-dot" style="background-color: ${theme.color};"></span>`}
+                <span class="platform-dot" style="background-color: ${theme.color};"></span>
                 <span>${escapeHtml(shortenPlatform(game.platform).toUpperCase())}</span>
                 <span class="meta-dot-sep">·</span>
                 <span>${escapeHtml(formattedDate)}</span>
@@ -1845,7 +1845,7 @@
           ${game.isDecadeFavorite && gameDecade ? `<span class="list-honor-tag is-decade" title="Favorito ${escapeHtml(gameDecade)}">♛ ${escapeHtml(gameDecade)}</span>` : ''}
         </div>
         <span class="list-col-platform">
-          ${getPlatformIconHtml(game.platform, 'is-sm') || `<span class="platform-dot" style="background-color: ${theme.color};"></span>`}
+          <span class="platform-dot" style="background-color: ${theme.color};"></span>
           <span>${escapeHtml(shortenPlatform(game.platform))}</span>
         </span>
         <span class="list-col-date">${escapeHtml(formattedDate)}</span>
